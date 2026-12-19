@@ -1,0 +1,41 @@
+pipeline:
+  id: pipeline_smitasasindran_harness_sample_apps_build_d2e7
+  name: pipeline_smitasasindran_harness_sample_apps_build_d2e7
+  stages:
+    - name: Build and Test
+      id: build_and_test
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      build-intelligence:
+        enabled: true
+      steps:
+        - name: Setup Java
+          id: setup_java
+          template:
+            uses: setupJava@1.0.1
+            with:
+              version: "11"
+              distribution: temurin
+              working_directory: ti-java-demo
+        - name: Build and Test
+          id: build_and_test_step
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              cd ti-java-demo
+              mvn -B verify
+            env:
+              CI: "true"
+            report:
+              type: junit
+              paths:
+                - ti-java-demo/target/surefire-reports/*.xml
+  tags:
+    onboarding: "true"
